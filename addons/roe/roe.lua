@@ -85,10 +85,8 @@ end
 local function accept_roe(id)
     id = tonumber(id)
     
-    if not id or _roe.active[id] then return end
-    if not allowed_roes:contains(id) then return end
+    if not allowed_roes:contains(id) or _roe.active[id] or not requirements_met(id) then return end
     if _roe.complete[id] and not res.roe_objectives[id].repeatable then return end
-    if not requirements_met(id) then return end
     
     local p = packets.new('outgoing', 0x10c, {['RoE Quest'] = id })
     packets.inject(p)
