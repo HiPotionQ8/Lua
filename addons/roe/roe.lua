@@ -33,6 +33,7 @@ _addon.commands = {'roe'}
 
 packets = require('packets')
 config = require('config')
+res = require('resources')
 require('logger')
 
 
@@ -54,6 +55,13 @@ _roe = T{
     max_count = 30,
 }
 
+allowed_roes = S{}
+for _, category in pairs(res.roe_categories) do
+	if category.objectives then
+		allowed_roes:update(S(category.objectives))
+	end
+end
+
 
 local function cancel_roe(id)
     id = tonumber(id)
@@ -70,7 +78,7 @@ local function accept_roe(id)
     id = tonumber(id)
     
     if not id or _roe.complete[id] or _roe.active[id] then return end
-    if id and id >= 4008 and id <= 4021 then return end
+    if not allowed_roes:contains(id) then return end
     
     local p = packets.new('outgoing', 0x10c, {['RoE Quest'] = id })
     packets.inject(p)
