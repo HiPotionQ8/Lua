@@ -74,12 +74,21 @@ local function cancel_roe(id)
     packets.inject(p)
 end
 
+local function requirements_met(id)
+    local requirements = res.roe_objectives[id].requirements
+    for _, requirement in ipairs(requirements and requirements.objectives or {}) do
+        if _roe.complete[requirement] == false then return false end
+    end
+    return true
+end
+
 local function accept_roe(id)
     id = tonumber(id)
     
     if not id or _roe.active[id] then return end
     if not allowed_roes:contains(id) then return end
-	if _roe.complete[id] and not res.roe_objectives[id].repeatable then return end
+    if _roe.complete[id] and not res.roe_objectives[id].repeatable then return end
+    if not requirements_met(id) then return end
     
     local p = packets.new('outgoing', 0x10c, {['RoE Quest'] = id })
     packets.inject(p)
