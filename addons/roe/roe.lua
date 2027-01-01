@@ -27,7 +27,7 @@
 
 _addon = {}
 _addon.name = 'ROE'
-_addon.version = '1.1'
+_addon.version = '1.2'
 _addon.author = "Cair"
 _addon.commands = {'roe'}
 
@@ -55,7 +55,10 @@ _roe = T{
     max_count = 30,
 }
 
-allowed_roes = S{}
+local unity_shared_rotation = nil
+local unity_leader_rotation = nil
+
+local allowed_roes = S{}
 for _, category in pairs(res.roe_categories) do
 	if category.objectives then
 		allowed_roes:update(S(category.objectives))
@@ -76,9 +79,17 @@ end
 
 local function requirements_met(id)
     local requirements = res.roe_objectives[id].requirements
-    for _, requirement in ipairs(requirements and requirements.objectives or {}) do
+    if not requirements then return true end
+
+    for _, requirement in ipairs(requirements.objectives or {}) do
         if _roe.complete[requirement] == false then return false end
     end
+
+    local rotation = requirements.unity_rotation
+    if rotation and unity_shared_rotation and rotation ~= unity_shared_rotation and rotation ~= unity_leader_rotation then
+        return false
+    end
+
     return true
 end
 
@@ -270,7 +281,11 @@ local cmd_handlers = {
 
 
 local function inc_chunk_handler(id,data)
-    if id == 0x111 then
+    if id == 0x110 then
+        local p = packets.parse('incoming', data)
+        unity_shared_rotation = p['Unity (Shared) designator']
+        unity_leader_rotation = p['Unity (Person) designator'] + 0x100
+    elseif id == 0x111 then
         _roe.active:clear()
         for i = 1, _roe.max_count do
             local offset = 5 + ((i - 1) * 4)
@@ -309,7 +324,9 @@ local function load_handler()
     end
     
     local last_roe = windower.packets.last_incoming(0x111)
+    local last_unity_rotation = windower.packets.last_incoming(0x110)
     if last_roe then inc_chunk_handler(0x111,last_roe) end
+    if last_unity_rotation then inc_chunk_handler(0x110, last_unity_rotation) end
 
 end
 
