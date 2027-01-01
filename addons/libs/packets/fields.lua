@@ -3249,7 +3249,7 @@ func.incoming[0x063][0x09] = {
 }
 
 func.incoming[0x063][0x0A] = {
-    {ctype='unsigned short',    label='_unknown1',},                            -- 06
+    {ctype='unsigned short',    label='_unknown1'},                             -- 06
     {ctype='data[32]',          label='Fish Caught Bitfield'},                  -- 08   Bit n is the nth fish in Katsunaga's list
 }
 
