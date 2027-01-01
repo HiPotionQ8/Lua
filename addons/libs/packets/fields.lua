@@ -3248,6 +3248,11 @@ func.incoming[0x063][0x09] = {
     {ctype='unsigned int[32]',  label='Time',               fn=bufftime},       -- 48
 }
 
+func.incoming[0x063][0x0A] = {
+    {ctype='unsigned short',    label='_unknown1',},                            -- 06
+    {ctype='data[32]',          label='Fish Caught Bitfield'},                  -- 08   Bit n is the nth fish in Katsunaga's list
+}
+
 -- Repositioning
 fields.incoming[0x065] = {
 -- This is identical to the spawn packet, but has 4 more unused bytes.
