@@ -57,6 +57,7 @@ _roe = T{
 
 local unity_shared_rotation = nil
 local unity_leader_rotation = nil
+local unity_leader_id = nil
 
 local allowed_roes = S{}
 for _, category in pairs(res.roe_categories) do
@@ -87,6 +88,11 @@ local function requirements_met(id)
 
     local rotation = requirements.unity_rotation
     if rotation and unity_shared_rotation and rotation ~= unity_shared_rotation and rotation ~= unity_leader_rotation then
+        return false
+    end
+
+    local unity_id = requirements.unity_id
+    if unity_id and unity_leader_id and unity_id ~= unity_leader_id then
         return false
     end
 
@@ -281,7 +287,10 @@ local cmd_handlers = {
 
 
 local function inc_chunk_handler(id,data)
-    if id == 0x110 then
+    if id == 0x061 then
+        local p = packets.parse('incoming', data)
+        unity_leader_id = p['Unity ID']
+    elseif id == 0x110 then
         local p = packets.parse('incoming', data)
         unity_shared_rotation = p['Unity (Shared) designator']
         unity_leader_rotation = p['Unity (Person) designator'] + 0x100
@@ -323,8 +332,10 @@ local function load_handler()
         end
     end
     
+    local last_unity_id = windower.packets.last_incoming(0x061)
     local last_roe = windower.packets.last_incoming(0x111)
     local last_unity_rotation = windower.packets.last_incoming(0x110)
+    if last_unity_id then inc_chunk_handler(0x061, last_unity_id) end
     if last_roe then inc_chunk_handler(0x111,last_roe) end
     if last_unity_rotation then inc_chunk_handler(0x110, last_unity_rotation) end
 
